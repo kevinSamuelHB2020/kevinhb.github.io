@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puente Viga-Losa Paramétrico</title>
+<style>
+
+    /* ==============================
+   REDES SOCIALES
+============================== */
+
+.social-links{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:8px;
+
+}
+
+
+.social-link{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    padding:9px 8px;
+
+    border:1px solid var(--border);
+
+    border-radius:7px;
+
+    text-decoration:none;
+
+    color:var(--text);
+
+    background:var(--panel);
+
+    font-size:11px;
+
+    transition:
+
+        transform .2s,
+
+        border-color .2s,
+
+        background .2s;
+
+}
+
+
+.social-link:hover{
+
+    transform:translateY(-2px);
+
+    border-color:var(--accent2);
+
+    background:var(--panel2);
+
+}
+
+
+.social-icon{
+
+    width:22px;
+
+    height:22px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:5px;
+
+    background:var(--accent);
+
+    color:white;
+
+    font-size:14px;
+
+    font-weight:bold;
+
+}
+
+
+.social-link span:last-child{
+
+    white-space:nowrap;
+
+}
+
+
+/* Detalles individuales */
+
+.social-link.tiktok:hover .social-icon{
+
+    background:#000;
+
+}
+
+
+.social-link.instagram:hover .social-icon{
+
+    background:#8b1e2d;
+
+}
+
+
+.social-link.website:hover .social-icon{
+
+    background:#b52b3c;
+
+}
+
+
+.social-link.github:hover .social-icon{
+
+    background:#30333d;
+
+}
+
+
+:root{
+    --bg:#08090d;
+    --panel:#11131a;
+    --panel2:#171923;
+    --canvas:#090b10;
+    --border:#30333d;
+    --text:#eeeeee;
+    --muted:#9297a5;
+    --accent:#8b1e2d;
+    --accent2:#b52b3c;
+    --structure:#737985;
+    --structureLine:#aeb3bc;
+    --road:#555b66;
+    --roadLine:#b7bbc2;
+    --side:#a87843;
+    --sideLine:#d0a067;
+    --axis:#e0e0e0;
+}
+body.light{
+    --bg:#e7e9ed;
+    --panel:#f5f6f8;
+    --panel2:#ffffff;
+    --canvas:#f8f9fb;
+    --border:#d5d8df;
+    --text:#20232a;
+    --muted:#69707c;
+    --structure:#777d87;
+    --structureLine:#454a53;
+    --road:#c9cdd3;
+    --roadLine:#6d727b;
+    --side:#c99b60;
+    --sideLine:#8f642f;
+    --axis:#4d535d;
+}
+*{box-sizing:border-box;}
+body{
+    margin:0;
+    min-height:100vh;
+    background:
+        radial-gradient(circle at top right, #251018 0%, transparent 35%),
+        linear-gradient(135deg, var(--bg), var(--panel));
+    color:var(--text);
+    font-family:Arial, Helvetica, sans-serif;
+    padding:15px;
+}
+body.light{
+    background: linear-gradient(135deg, #eef0f3, #dfe2e7);
+}
+.app{
+    width:100%;
+    max-width:1500px;
+    margin:auto;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    overflow:hidden;
+}
+.header{
+    padding:18px 25px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+    background:linear-gradient(90deg, var(--panel2), var(--panel));
+}
+.title h1{ margin:0; font-size:21px; letter-spacing:.5px; }
+.title p{ margin:5px 0 0; color:var(--muted); font-size:12px; }
+.logo{ font-size:20px; font-weight:bold; letter-spacing:-1px; }
+.logo span{ color:var(--accent2); }
+.theme-button{
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    border-radius:7px;
+    padding:8px 12px;
+    cursor:pointer;
+    font-size:11px;
+}
+.main{
+    display:grid;
+    grid-template-columns:330px 1fr;
+    min-height:700px;
+}
+.controls{
+    padding:18px;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    overflow-y:auto;
+}
+.section{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:13px;
+    margin-bottom:12px;
+}
+.section-title{
+    color:var(--accent2);
+    font-size:11px;
+    font-weight:bold;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+    margin-bottom:12px;
+}
+.input-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.input-box{ display:flex; flex-direction:column; gap:4px; }
+.input-box label{ font-size:10px; color:var(--muted); }
+.input-box input{
+    width:100%;
+    background:var(--panel);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:8px;
+    font-size:12px;
+    text-align:center;
+    outline:none;
+}
+.input-box input:focus{ border-color:var(--accent2); }
+.result{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px;
+    margin-top:10px;
+    font-size:11px;
+    line-height:1.7;
+}
+.result strong{ color:var(--accent2); }
+.canvas-area{ padding:20px; display:flex; flex-direction:column; min-width:0; }
+.canvas-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.canvas-title{ font-size:13px; font-weight:bold; }
+.status{
+    font-size:10px;
+    color:#71c99a;
+    background:#123126;
+    padding:5px 9px;
+    border-radius:20px;
+}
+.canvas-tools{ display:flex; gap:6px; }
+.canvas-tools button{
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    border-radius:6px;
+    padding:6px 10px;
+    cursor:pointer;
+    font-size:12px;
+}
+.canvas-tools button:hover{ border-color:var(--accent2); }
+.zoom-label{ display:flex; align-items:center; padding:0 8px; font-size:10px; color:var(--muted); }
+.canvas-wrapper{
+    flex:1;
+    min-height:580px;
+    background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        var(--canvas);
+    background-size:25px 25px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    position:relative;
+    overflow:hidden;
+    cursor:grab;
+}
+.canvas-wrapper:active{ cursor:grabbing; }
+body.light .canvas-wrapper{
+    background:
+        linear-gradient(rgba(0,0,0,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,.045) 1px, transparent 1px),
+        var(--canvas);
+    background-size:25px 25px;
+}
+canvas{ display:block; width:100%; height:100%; }
+.legend{ display:flex; gap:15px; flex-wrap:wrap; margin-top:12px; color:var(--muted); font-size:10px; }
+.legend-item{ display:flex; align-items:center; gap:5px; }
+.legend-line{ width:20px; height:4px; border-radius:3px; }
+.footer{
+    border-top:1px solid var(--border);
+    padding:10px 20px;
+    color:var(--muted);
+    font-size:10px;
+    display:flex;
+    justify-content:space-between;
+}
+@media(max-width:900px){
+    .main{ grid-template-columns:1fr; }
+    .controls{ border-right:none; border-bottom:1px solid var(--border); }
+    .canvas-wrapper{ min-height:500px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+<div class="title">
+<h1>Modelo Paramétrico de Puente Viga-Losa</h1>
+<p>Sección transversal · Geometría paramétrica · Ejes · Cotas · Pendiente transversal</p>
+</div>
+<div style="display:flex;align-items:center;gap:18px;">
+<button class="theme-button" id="themeButton">☀ Modo claro</button>
+<div class="logo">KEVIN <span>HB</span></div>
+</div>
+</header>
+
+<main class="main">
+<aside class="controls">
+
+<div class="section">
+<div class="section-title">01 · Distribución transversal</div>
+<div class="input-grid">
+<div class="input-box"><label>Número de vigas</label><input id="nVigas" type="number" value="5" min="1" step="1"></div>
+<div class="input-box"><label>Separación entre ejes (m)</label><input id="sepVigas" type="number" value="1.8" min="0.1" step="0.05"></div>
+<div class="input-box"><label>Volado izquierdo (m)</label><input id="voladoIzq" type="number" value="0.79" min="0" step="0.01"></div>
+<div class="input-box"><label>Volado derecho (m)</label><input id="voladoDer" type="number" value="0.69" min="0" step="0.01"></div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">02 · Vigas y losa</div>
+<div class="input-grid">
+<div class="input-box"><label>Ancho de alma (m)</label><input id="anchoAlma" type="number" value="0.30" min="0.05" step="0.01"></div>
+<div class="input-box"><label>Altura de viga (m)</label><input id="altoViga" type="number" value="1.30" min="0.1" step="0.05"></div>
+<div class="input-box"><label>Ancho de cartela (m)</label><input id="anchoCartela" type="number" value="0.20" min="0" step="0.01"></div>
+<div class="input-box"><label>Alto de cartela (m)</label><input id="altoCartela" type="number" value="0.20" min="0" step="0.01"></div>
+<div class="input-box"><label>Espesor de losa (m)</label><input id="espesorLosa" type="number" value="0.20" min="0.05" step="0.01"></div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">03 · Calzada / vía</div>
+<div class="input-grid">
+<div class="input-box"><label>Ancho por carril (m)</label><input id="anchoVia" type="number" value="3.60" min="0" step="0.05"></div>
+<div class="input-box"><label>Número de carriles</label><input id="nCarriles" type="number" value="2" min="1" step="1"></div>
+<div class="input-box"><label>Pendiente transversal (%)</label><input id="pendiente" type="number" value="2" min="0" step="0.1"></div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">04 · Elementos laterales</div>
+<div class="input-grid">
+<div class="input-box"><label>Ancho de vereda (m)</label><input id="anchoVereda" type="number" value="1.20" min="0" step="0.05"></div>
+<div class="input-box"><label>Alto de vereda (m)</label><input id="altoVereda" type="number" value="0.90" min="0" step="0.05"></div>
+<div class="input-box"><label>Ancho de berma (m)</label><input id="anchoBerma" type="number" value="0.99" min="0" step="0.05"></div>
+<div class="input-box"><label>Alto de berma</label><input id="altoBerma" type="number" value="0.70" min="0" step="0.05"></div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">05 · Baranda</div>
+<div class="input-grid">
+<div class="input-box"><label>Ancho poste (m)</label><input id="anchoBaranda" type="number" value="0.15" min="0.02" step="0.01"></div>
+<div class="input-box"><label>Alto baranda (m)</label><input id="altoBaranda" type="number" value="0.90" min="0.1" step="0.05"></div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">06 · Resultado geométrico</div>
+<div class="result" id="resultados"></div>
+</div>
+
+</aside>
+
+<section class="canvas-area">
+<div class="canvas-header">
+<div class="canvas-title">SECCIÓN TRANSVERSAL PARAMÉTRICA</div>
+<div class="canvas-tools">
+<button id="zoomOut">−</button>
+<div class="zoom-label" id="zoomText">100 %</div>
+<button id="zoomIn">+</button>
+<button id="resetView">⟳</button>
+</div>
+<div class="status">● MODELO ACTUALIZADO</div>
+</div>
+
+<div class="canvas-wrapper" id="canvasWrapper">
+<canvas id="canvas"></canvas>
+</div>
+
+<div class="legend">
+<div class="legend-item"><div class="legend-line" style="background:var(--structure);"></div>Estructura</div>
+<div class="legend-item"><div class="legend-line" style="background:var(--road);"></div>Calzada</div>
+<div class="legend-item"><div class="legend-line" style="background:var(--side);"></div>Veredas / bermas</div>
+<div class="legend-item"><div class="legend-line" style="background:var(--axis);"></div>Ejes</div>
+</div>
+
+</section>
+</main>
+
+<footer class="footer">
+<span>Modelo geométrico paramétrico</span>
+<span>KEVIN HB · Ingeniería Civil</span>
+</footer>
+</div>
+
+<script>
+const ids = [
+"nVigas","sepVigas","voladoIzq","voladoDer","anchoAlma","altoViga","anchoCartela",
+"altoCartela","espesorLosa","anchoVia","nCarriles","pendiente","anchoVereda",
+"altoVereda","anchoBerma","altoBerma","anchoBaranda","altoBaranda"
+];
+
+const inputs = {};
+ids.forEach(id=>{
+inputs[id]=document.getElementById(id);
+inputs[id].addEventListener("input",dibujarPuente);
+});
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const wrapper=document.getElementById("canvasWrapper");
+const resultados=document.getElementById("resultados");
+const zoomText=document.getElementById("zoomText");
+
+let zoom=1;
+let offsetX=0;
+let offsetY=0;
+let arrastrando=false;
+let inicioX=0;
+let inicioY=0;
+
+function valor(id){
+return parseFloat(inputs[id].value)||0;
+}
+
+function estilos(){
+return getComputedStyle(document.body);
+}
+
+function cotaHorizontal(x1,x2,y,texto){
+ctx.strokeStyle=estilos().getPropertyValue("--muted");
+ctx.lineWidth=1;
+ctx.beginPath();
+ctx.moveTo(x1,y);
+ctx.lineTo(x2,y);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(x1,y-4);
+ctx.lineTo(x1,y+4);
+ctx.moveTo(x2,y-4);
+ctx.lineTo(x2,y+4);
+ctx.stroke();
+
+ctx.fillStyle=estilos().getPropertyValue("--text");
+ctx.font="11px Arial";
+ctx.textAlign="center";
+ctx.fillText(texto,(x1+x2)/2,y-7);
+}
+
+function cotaVertical(x,y1,y2,texto){
+ctx.strokeStyle=estilos().getPropertyValue("--muted");
+ctx.lineWidth=1;
+ctx.beginPath();
+ctx.moveTo(x,y1);
+ctx.lineTo(x,y2);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(x-4,y1);
+ctx.lineTo(x+4,y1);
+ctx.moveTo(x-4,y2);
+ctx.lineTo(x+4,y2);
+ctx.stroke();
+
+ctx.save();
+ctx.translate(x-9,(y1+y2)/2);
+ctx.rotate(-Math.PI/2);
+ctx.fillStyle=estilos().getPropertyValue("--text");
+ctx.font="11px Arial";
+ctx.textAlign="center";
+ctx.fillText(texto,0,0);
+ctx.restore();
+}
+
+function dibujarEje(x,y1,y2,numero){
+ctx.strokeStyle=estilos().getPropertyValue("--axis");
+ctx.lineWidth=1;
+ctx.setLineDash([6,5]);
+ctx.beginPath();
+ctx.moveTo(x,y1);
+ctx.lineTo(x,y2);
+ctx.stroke();
+ctx.setLineDash([]);
+
+ctx.fillStyle=estilos().getPropertyValue("--axis");
+ctx.beginPath();
+ctx.arc(x,y1-15,10,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#222";
+ctx.font="bold 10px Arial";
+ctx.textAlign="center";
+ctx.fillText(numero,x,y1-12);
+}
+
+function dibujarBaranda(x,yBase,ancho,alto,escala){
+const w=ancho*escala;
+const h=alto*escala;
+
+ctx.fillStyle="#c7c7c7";
+ctx.strokeStyle="#eeeeee";
+ctx.lineWidth=1;
+
+ctx.fillRect(x-w/2,yBase-h,w,h);
+ctx.strokeRect(x-w/2,yBase-h,w,h);
+}
+
+function dibujarViga(x,yInicio,ancho,alto,anchoCartela,altoCartela,escala){
+const w=ancho*escala;
+const h=alto*escala;
+const cw=anchoCartela*escala;
+const ch=altoCartela*escala;
+
+const color=estilos().getPropertyValue("--structure");
+const linea=estilos().getPropertyValue("--structureLine");
+
+ctx.fillStyle=color;
+ctx.strokeStyle=linea;
+ctx.lineWidth=1;
+
+ctx.fillRect(x-w/2,yInicio,w,h);
+ctx.strokeRect(x-w/2,yInicio,w,h);
+
+if(cw>0&&ch>0){
+ctx.fillStyle=color;
+
+ctx.beginPath();
+ctx.moveTo(x-w/2,yInicio);
+ctx.lineTo(x-w/2-cw,yInicio);
+ctx.lineTo(x-w/2,yInicio+ch);
+ctx.closePath();
+ctx.fill();
+
+ctx.beginPath();
+ctx.moveTo(x+w/2,yInicio);
+ctx.lineTo(x+w/2+cw,yInicio);
+ctx.lineTo(x+w/2,yInicio+ch);
+ctx.closePath();
+ctx.fill();
+}
+}
+
+function dibujarElementoLateral(x,yBase,ancho,alto,escala){
+const w=ancho*escala;
+const h=alto*escala;
+
+ctx.fillStyle=estilos().getPropertyValue("--side");
+ctx.strokeStyle=estilos().getPropertyValue("--sideLine");
+
+ctx.fillRect(x-w/2,yBase-h,w,h);
+ctx.strokeRect(x-w/2,yBase-h,w,h);
+}
+
+function dibujarCalzada(xInicio,yApoyo,ancho,pendiente,escala){
+// yApoyo = nivel superior de la losa. La carpeta de rodadura
+// se dibuja ENCIMA de la losa (nunca superpuesta a su espesor),
+// para que quede detrás/debajo del bloque de la losa estructural.
+const capaRodadura=0.04; // m, espesor visual de carpeta asfáltica
+const anchoPx=ancho*escala;
+const espesorPx=capaRodadura*escala;
+const xCentro=xInicio+anchoPx/2;
+const desnivel=(ancho/2)*(pendiente/100)*escala;
+
+// El punto más bajo de la carpeta (borde) apoya justo en yApoyo
+const yCentroSup=yApoyo-desnivel-espesorPx;
+const yIzq=yCentroSup+desnivel;
+const yDer=yIzq;
+
+ctx.fillStyle=estilos().getPropertyValue("--road");
+ctx.strokeStyle=estilos().getPropertyValue("--roadLine");
+ctx.lineWidth=1;
+
+ctx.beginPath();
+ctx.moveTo(xInicio,yIzq);
+ctx.lineTo(xCentro,yCentroSup);
+ctx.lineTo(xInicio+anchoPx,yDer);
+ctx.lineTo(xInicio+anchoPx,yDer+espesorPx);
+ctx.lineTo(xCentro,yCentroSup+espesorPx);
+ctx.lineTo(xInicio,yIzq+espesorPx);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+
+ctx.strokeStyle=estilos().getPropertyValue("--roadLine");
+ctx.setLineDash([5,4]);
+ctx.beginPath();
+ctx.moveTo(xCentro,yCentroSup-3);
+ctx.lineTo(xCentro,yCentroSup+espesorPx+3);
+ctx.stroke();
+ctx.setLineDash([]);
+}
+
+function dibujarPuente(){
+
+const nVigas=Math.max(1,Math.round(valor("nVigas")));
+const sep=valor("sepVigas");
+const volIzq=valor("voladoIzq");
+const volDer=valor("voladoDer");
+const anchoAlma=valor("anchoAlma");
+const altoViga=valor("altoViga");
+const anchoCartela=valor("anchoCartela");
+const altoCartela=valor("altoCartela");
+const espesorLosa=valor("espesorLosa");
+const anchoVia=valor("anchoVia");
+const nCarriles=Math.max(1,Math.round(valor("nCarriles")));
+const pendiente=valor("pendiente");
+const anchoVereda=valor("anchoVereda");
+const altoVereda=valor("altoVereda");
+const anchoBerma=valor("anchoBerma");
+const altoBerma=valor("altoBerma");
+const anchoBaranda=valor("anchoBaranda");
+const altoBaranda=valor("altoBaranda");
+
+const anchoCalzada=anchoVia*nCarriles;
+
+/*
+"sep" es la separación entre EJES (centro a centro),
+por lo tanto ya incluye el ancho de una viga dentro de
+cada tramo. El ancho total real es:
+volado izq + 1 ancho de alma + (n-1) separaciones + volado der
+*/
+const anchoTotal=
+volIzq+
+anchoAlma+
+(nVigas-1)*sep+
+volDer;
+
+const escalaBase=Math.min(90,750/anchoTotal);
+
+const anchoModeloPx=anchoTotal*escalaBase;
+
+const altoModelo=
+altoViga+
+espesorLosa+
+Math.max(altoVereda,altoBerma)+
+altoBaranda+1;
+
+const altoModeloPx=altoModelo*escalaBase;
+
+const rect=wrapper.getBoundingClientRect();
+
+canvas.width=rect.width;
+canvas.height=rect.height;
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+const centroCanvasX=canvas.width/2+offsetX;
+const centroCanvasY=canvas.height/2+offsetY;
+
+const escala=escalaBase*zoom;
+
+const anchoPx=anchoTotal*escala;
+
+const xInicio=centroCanvasX-anchoPx/2;
+const xFinal=xInicio+anchoPx;
+
+const yLosa=centroCanvasY-altoViga*escala/2;
+const yViga=yLosa+espesorLosa*escala;
+const yFondo=yViga+altoViga*escala;
+
+const xPrimerEje=xInicio+volIzq*escala+anchoAlma*escala/2;
+const xUltimoEje=xPrimerEje+(nVigas-1)*sep*escala;
+
+const estructura=estilos().getPropertyValue("--structure");
+const estructuraLinea=estilos().getPropertyValue("--structureLine");
+
+const xCalzada=xInicio+(anchoTotal-anchoCalzada)/2*escala;
+
+/*
+La calzada se dibuja PRIMERO (detrás), y la losa se dibuja
+DESPUÉS (delante), de modo que el bloque estructural de la
+losa quede siempre visible y en primer plano.
+*/
+dibujarCalzada(xCalzada,yLosa,anchoCalzada,pendiente,escala);
+
+ctx.fillStyle=estructura;
+ctx.strokeStyle=estructuraLinea;
+ctx.lineWidth=1.5;
+
+ctx.fillRect(xInicio,yLosa,anchoPx,espesorLosa*escala);
+ctx.strokeRect(xInicio,yLosa,anchoPx,espesorLosa*escala);
+
+for(let i=0;i<nVigas;i++){
+const x=xPrimerEje+i*sep*escala;
+dibujarViga(x,yViga,anchoAlma,altoViga,anchoCartela,altoCartela,escala);
+}
+
+dibujarElementoLateral(xInicio+anchoVereda*escala/2,yLosa,anchoVereda,altoVereda,escala);
+dibujarElementoLateral(xFinal-anchoVereda*escala/2,yLosa,anchoVereda,altoVereda,escala);
+dibujarElementoLateral(xInicio+anchoBerma*escala/2,yLosa,anchoBerma,altoBerma,escala);
+dibujarElementoLateral(xFinal-anchoBerma*escala/2,yLosa,anchoBerma,altoBerma,escala);
+
+dibujarBaranda(xInicio+anchoBaranda*escala/2,yLosa,anchoBaranda,altoBaranda,escala);
+dibujarBaranda(xFinal-anchoBaranda*escala/2,yLosa,anchoBaranda,altoBaranda,escala);
+
+for(let i=0;i<nVigas;i++){
+const x=xPrimerEje+i*sep*escala;
+dibujarEje(x,yLosa-35,yFondo+35,i+1);
+}
+
+const yCota1=yFondo+65;
+const yCota2=yFondo+105;
+const yCota3=yFondo+145;
+
+cotaHorizontal(xInicio,xPrimerEje-anchoAlma*escala/2,yCota1,volIzq.toFixed(2)+" m");
+cotaHorizontal(xPrimerEje-anchoAlma*escala/2,xPrimerEje+anchoAlma*escala/2,yCota1,anchoAlma.toFixed(2)+" m");
+
+for(let i=0;i<nVigas-1;i++){
+const x1=xPrimerEje+i*sep*escala+anchoAlma*escala/2;
+const x2=xPrimerEje+(i+1)*sep*escala-anchoAlma*escala/2;
+cotaHorizontal(x1,x2,yCota2,(sep-anchoAlma).toFixed(2)+" m");
+}
+
+for(let i=1;i<nVigas-1;i++){
+const x=xPrimerEje+i*sep*escala;
+cotaHorizontal(x-anchoAlma*escala/2,x+anchoAlma*escala/2,yCota1,anchoAlma.toFixed(2)+" m");
+}
+
+cotaHorizontal(xUltimoEje+anchoAlma*escala/2,xFinal,yCota1,volDer.toFixed(2)+" m");
+
+cotaHorizontal(xInicio,xFinal,yCota3,"ANCHO TOTAL = "+anchoTotal.toFixed(2)+" m");
+
+cotaVertical(xFinal+35,yLosa,yLosa+espesorLosa*escala,"Losa = "+espesorLosa.toFixed(2)+" m");
+cotaVertical(xFinal+70,yViga,yFondo,"Viga = "+altoViga.toFixed(2)+" m");
+
+ctx.fillStyle=estilos().getPropertyValue("--text");
+ctx.font="bold 13px Arial";
+ctx.textAlign="left";
+ctx.fillText("SECCIÓN TRANSVERSAL",20,30);
+
+ctx.font="11px Arial";
+ctx.fillStyle=estilos().getPropertyValue("--muted");
+ctx.fillText("Pendiente transversal de calzada: "+pendiente.toFixed(1)+" %",20,50);
+
+resultados.innerHTML=`
+<div><strong>Número de vigas:</strong> ${nVigas} und</div>
+<div><strong>Separación entre ejes:</strong> ${sep.toFixed(2)} m</div>
+<div><strong>Volado izquierdo:</strong> ${volIzq.toFixed(2)} m</div>
+<div><strong>Volado derecho:</strong> ${volDer.toFixed(2)} m</div>
+<div><strong>Luz libre entre vigas:</strong> ${Math.max(0,sep-anchoAlma).toFixed(2)} m</div>
+<div><strong>Ancho de calzada:</strong> ${anchoCalzada.toFixed(2)} m</div>
+<div><strong>Pendiente transversal:</strong> ${pendiente.toFixed(1)} %</div>
+<div><strong>Ancho total:</strong> ${anchoTotal.toFixed(2)} m</div>
+`;
+}
+
+document.getElementById("zoomIn").addEventListener("click",()=>{
+zoom=Math.min(3,zoom+0.1);
+zoomText.innerText=Math.round(zoom*100)+" %";
+dibujarPuente();
+});
+
+document.getElementById("zoomOut").addEventListener("click",()=>{
+zoom=Math.max(0.3,zoom-0.1);
+zoomText.innerText=Math.round(zoom*100)+" %";
+dibujarPuente();
+});
+
+document.getElementById("resetView").addEventListener("click",()=>{
+zoom=1;
+offsetX=0;
+offsetY=0;
+zoomText.innerText="100 %";
+dibujarPuente();
+});
+
+wrapper.addEventListener("mousedown",e=>{
+arrastrando=true;
+inicioX=e.clientX-offsetX;
+inicioY=e.clientY-offsetY;
+});
+
+window.addEventListener("mousemove",e=>{
+if(!arrastrando)return;
+offsetX=e.clientX-inicioX;
+offsetY=e.clientY-inicioY;
+dibujarPuente();
+});
+
+window.addEventListener("mouseup",()=>{
+arrastrando=false;
+});
+
+wrapper.addEventListener("wheel",e=>{
+e.preventDefault();
+if(e.deltaY<0){
+zoom=Math.min(3,zoom+0.1);
+}
+else{
+zoom=Math.max(0.3,zoom-0.1);
+}
+zoomText.innerText=Math.round(zoom*100)+" %";
+dibujarPuente();
+});
+
+document.getElementById("themeButton").addEventListener("click",()=>{
+document.body.classList.toggle("light");
+const boton=document.getElementById("themeButton");
+
+if(document.body.classList.contains("light")){
+boton.innerText="◐ Modo oscuro";
+}
+else{
+boton.innerText="☀ Modo claro";
+}
+dibujarPuente();
+});
+
+window.addEventListener("resize",()=>{
+dibujarPuente();
+});
+
+dibujarPuente();
+</script>
+</body>
+</html>
+
+<div class="section social-section">
+
+    <div class="section-title">
+        07 · Mis redes
+    </div>
+
+    <div class="social-links">
+
+        <a 
+            href="https://www.tiktok.com/@kevin.hb20?_r=1"
+            target="_blank"
+            class="social-link tiktok"
+        >
+            <span class="social-icon">♪</span>
+            <span>TikTok</span>
+        </a>
+
+        <a 
+            href="https://www.instagram.com/kevinhb88"
+            target="_blank"
+            class="social-link instagram"
+        >
+            <span class="social-icon">◎</span>
+            <span>Instagram</span>
+        </a>
+
+        <a 
+            href="https://kevinhb-py.github.io/"
+            target="_blank"
+            class="social-link website"
+        >
+            <span class="social-icon">◉</span>
+            <span>Página web</span>
+        </a>
+
+        <a 
+            href="https://github.com/kevinhb-py"
+            target="_blank"
+            class="social-link github"
+        >
+            <span class="social-icon">◈</span>
+            <span>GitHub</span>
+        </a>
+
+    </div>
+
+</div>
